@@ -62,15 +62,31 @@ jobs:
               if declared_length != len(payload):
                   raise SystemExit(f"{path.name}: NBT header length mismatch")
               nbt = nbtlib.File.parse(io.BytesIO(payload), byteorder="little")
-              if "LevelName" not in nbt:
-                  raise SystemExit(f"{path.name}: LevelName tag not found; root tags={list(nbt.keys())}; root name={nbt.root_name!r}")
-              nbt["LevelName"] = nbtlib.String(WORLD_NAME)
+              def locate(node):
+                  if isinstance(node, nbtlib.Compound):
+                      for key, value in node.items():
+                          if key == "LevelName":
+                              return node, key
+                          result = locate(value)
+                          if result is not None:
+                              return result
+                  elif isinstance(node, nbtlib.List):
+                      for value in node:
+                          result = locate(value)
+                          if result is not None:
+                              return result
+                  return None
+              target = locate(nbt)
+              if target is None:
+                  raise SystemExit(f"{path.name}: LevelName tag not found in nested NBT; root tags={list(nbt.keys())}")
+              target[0][target[1]] = nbtlib.String(WORLD_NAME)
               output = io.BytesIO()
               nbt.write(output, byteorder="little")
               new_payload = output.getvalue()
               path.write_bytes(version + struct.pack("<I", len(new_payload)) + new_payload)
               check = nbtlib.File.parse(io.BytesIO(path.read_bytes()[8:]), byteorder="little")
-              if str(check["LevelName"]) != WORLD_NAME:
+              checked = locate(check)
+              if checked is None or str(checked[0][checked[1]]) != WORLD_NAME:
                   raise SystemExit(f"{path.name}: LevelName verification failed")
 
           rename_level_dat(world / "level.dat")
