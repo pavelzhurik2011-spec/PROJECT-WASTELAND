@@ -15,11 +15,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install icon generator
+        run: pip install pillow
       - name: Package world and embedded starter add-ons
         run: |
           cat > build_world.py <<'PY'
           import json, os, shutil, uuid, zipfile
           from pathlib import Path
+          from PIL import Image, ImageDraw
 
           ROOT = Path.cwd()
           SRC = ROOT / "world2.zip"
@@ -45,6 +48,15 @@ jobs:
               world = WORK
           if not (world / "db").is_dir():
               raise SystemExit("World database folder is missing")
+
+          (world / "levelname.txt").write_text("PROJECT WASTELAND | SURVIVAL", encoding="utf-8")
+          icon = Image.new("RGB", (256, 256), (18, 30, 25))
+          draw = ImageDraw.Draw(icon)
+          draw.rectangle((4, 4, 252, 252), outline=(115, 150, 110), width=8)
+          draw.ellipse((35, 25, 221, 211), outline=(185, 190, 105), width=8)
+          draw.text((96, 73), "W", fill=(220, 205, 95))
+          draw.text((47, 220), "WASTELAND", fill=(230, 235, 220))
+          icon.save(world / "world_icon.jpeg", quality=92)
 
           bp_id = "0d4c3f75-7f6d-4c53-8d6a-7a8c0c2e9b11"
           bp_module = "f1b1b8c2-7d22-4e31-9c2a-0b77e45f6a20"
@@ -74,15 +86,23 @@ jobs:
           functions = {
             "load.mcfunction": """scoreboard objectives add pw_init dummy
           """,
-            "tick.mcfunction": """execute as @a unless score @s pw_init matches 1 run function wasteland/first_join
+            "tick.mcfunction": """execute as @a at @s unless score @s pw_init matches 1 run function wasteland/first_join
           """,
-            "first_join.mcfunction": """scoreboard players set @s pw_init 1
-          say [PROJECT WASTELAND] Выживи. Исследуй. Найди убежище.
+            "first_join.mcfunction": """
+          scoreboard players set @s pw_init 1
+          gamemode survival @s
+          difficulty normal
+          setblock ~ ~ ~2 chest
+          replaceitem block ~ ~ ~2 slot.container 0 bread 8
+          replaceitem block ~ ~ ~2 slot.container 1 torch 16
+          replaceitem block ~ ~ ~2 slot.container 2 stone_sword 1
+          replaceitem block ~ ~ ~2 slot.container 3 stone_pickaxe 1
+          replaceitem block ~ ~ ~2 slot.container 4 stone_axe 1
+          replaceitem block ~ ~ ~2 slot.container 5 cooked_beef 8
+          say [PROJECT WASTELAND] Стартовый набор находится в сундуке рядом.
           title @s title §2PROJECT WASTELAND
           title @s subtitle §7Выживание начинается
-          give @s bread 3
-          give @s compass 1
-          """,
+          """
             "poi/camp.mcfunction": """fill ~-4 ~-1 ~-3 ~4 ~-1 ~3 spruce_planks
           fill ~-4 ~ ~-3 ~4 ~3 ~-3 spruce_planks
           fill ~-4 ~ ~3 ~4 ~3 ~3 spruce_planks
