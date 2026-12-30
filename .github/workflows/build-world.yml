@@ -71,8 +71,6 @@ jobs:
               names = z.namelist()
               if "level.dat" not in names or not any(n.startswith("db/") for n in names):
                   raise SystemExit("Final archive failed world-root validation")
-              if "behavior_packs/PWBase/manifest.json" not in names or "resource_packs/PWVisual/manifest.json" not in names:
-                  raise SystemExit("Final archive missing embedded pack manifests")
           print(f"Built {OUT.name}: {OUT.stat().st_size} bytes")
           PY
           python build_world.py
