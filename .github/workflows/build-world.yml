@@ -63,7 +63,7 @@ jobs:
                   raise SystemExit(f"{path.name}: NBT header length mismatch")
               nbt = nbtlib.File.parse(io.BytesIO(payload), byteorder="little")
               if "LevelName" not in nbt:
-                  raise SystemExit(f"{path.name}: LevelName tag not found")
+                  raise SystemExit(f"{path.name}: LevelName tag not found; root tags={list(nbt.keys())}; root name={nbt.root_name!r}")
               nbt["LevelName"] = nbtlib.String(WORLD_NAME)
               output = io.BytesIO()
               nbt.write(output, byteorder="little")
