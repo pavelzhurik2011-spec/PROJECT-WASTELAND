@@ -127,6 +127,8 @@ jobs:
           replaceitem block ~5 ~ ~3 slot.container 1 chain 8
           replaceitem block ~5 ~ ~3 slot.container 2 tnt 2
           setblock ~ ~ ~-5 lantern
+          summon zombie ~-3 ~ ~0
+          summon husk ~3 ~ ~0
           """,
             "poi/hospital.mcfunction": """fill ~-7 ~-1 ~-9 ~7 ~-1 ~9 smooth_quartz
           fill ~-7 ~ ~-9 ~7 ~6 ~9 white_concrete hollow
@@ -146,6 +148,8 @@ jobs:
           replaceitem block ~4 ~ ~4 slot.container 0 bread 6
           replaceitem block ~4 ~ ~4 slot.container 1 cooked_chicken 4
           setblock ~ ~5 ~0 sea_lantern
+          summon zombie ~-2 ~ ~1
+          summon skeleton ~2 ~ ~1
           """,
             "poi/castle.mcfunction": """fill ~-10 ~-1 ~-10 ~10 ~-1 ~10 stone_bricks
           fill ~-8 ~ ~-8 ~8 ~8 ~8 stone_bricks hollow
@@ -162,6 +166,8 @@ jobs:
           replaceitem block ~ ~ ~4 slot.container 1 emerald 3
           replaceitem block ~ ~ ~4 slot.container 2 enchanted_golden_apple 1
           setblock ~ ~8 ~0 lantern
+          summon skeleton ~-4 ~ ~0
+          summon zombie ~4 ~ ~0
           """,
             "poi/bunker.mcfunction": """fill ~-8 ~-1 ~-8 ~8 ~-1 ~8 deepslate_bricks
           fill ~-8 ~ ~-8 ~8 ~5 ~8 deepslate_bricks hollow
@@ -177,6 +183,8 @@ jobs:
           replaceitem block ~5 ~ ~-4 slot.container 1 shield 1
           replaceitem block ~5 ~ ~-4 slot.container 2 cooked_beef 8
           setblock ~ ~4 ~0 sea_lantern
+          summon pillager ~-3 ~ ~0
+          summon husk ~3 ~ ~0
           """,
             "poi/camp.mcfunction": """fill ~-5 ~-1 ~-5 ~5 ~-1 ~5 coarse_dirt
           fill ~-4 ~ ~-4 ~4 ~3 ~-4 spruce_planks
@@ -193,6 +201,8 @@ jobs:
           replaceitem block ~2 ~1 ~1 slot.container 2 stone_axe 1
           setblock ~-4 ~1 ~-3 lantern
           setblock ~4 ~1 ~-3 lantern
+          summon spider ~-3 ~ ~0
+          summon zombie ~3 ~ ~0
           """,
           }
           for name, body in functions.items():
