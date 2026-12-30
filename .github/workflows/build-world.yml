@@ -72,11 +72,35 @@ jobs:
           write_json(bp / "functions" / "load.json", {"values":["wasteland/load"]})
           write_json(bp / "functions" / "tick.json", {"values":["wasteland/tick"]})
           functions = {
-            "load.mcfunction": "scoreboard objectives add pw_init dummy\n",
-            "tick.mcfunction": "execute as @a unless score @s pw_init matches 1 run function wasteland/first_join\n",
-            "first_join.mcfunction": "scoreboard players set @s pw_init 1\\nsay [PROJECT WASTELAND] Выживи. Исследуй. Найди убежище.\\ntitle @s title §2PROJECT WASTELAND\\ntitle @s subtitle §7Выживание начинается\\ngive @s bread 3\\ngive @s compass 1\\n",
-            "poi/camp.mcfunction": "fill ~-4 ~-1 ~-3 ~4 ~-1 ~3 spruce_planks\\nfill ~-4 ~ ~-3 ~4 ~3 ~-3 spruce_planks\\nfill ~-4 ~ ~3 ~4 ~3 ~3 spruce_planks\\nfill ~-4 ~ ~-2 ~-4 ~3 ~2 spruce_planks\\nfill ~4 ~ ~-2 ~4 ~3 ~2 spruce_planks\\nfill ~-3 ~1 ~-2 ~3 ~1 ~2 air\\nfill ~-3 ~2 ~-2 ~3 ~2 ~2 air\\nsetblock ~ ~ ~-3 air\\nsetblock ~ ~1 ~-3 air\\nsetblock ~-3 ~ ~-2 torch\\nsetblock ~3 ~ ~-2 torch\\nsetblock ~ ~ ~2 chest\\nsay [PROJECT WASTELAND] Лесной лагерь построен.\\n",
-            "loot/common.mcfunction": "give @s bread 2\ngive @s torch 8\ngive @s leather 2\n"
+            "load.mcfunction": """scoreboard objectives add pw_init dummy
+          """,
+            "tick.mcfunction": """execute as @a unless score @s pw_init matches 1 run function wasteland/first_join
+          """,
+            "first_join.mcfunction": """scoreboard players set @s pw_init 1
+          say [PROJECT WASTELAND] Выживи. Исследуй. Найди убежище.
+          title @s title §2PROJECT WASTELAND
+          title @s subtitle §7Выживание начинается
+          give @s bread 3
+          give @s compass 1
+          """,
+            "poi/camp.mcfunction": """fill ~-4 ~-1 ~-3 ~4 ~-1 ~3 spruce_planks
+          fill ~-4 ~ ~-3 ~4 ~3 ~-3 spruce_planks
+          fill ~-4 ~ ~3 ~4 ~3 ~3 spruce_planks
+          fill ~-4 ~ ~-2 ~-4 ~3 ~2 spruce_planks
+          fill ~4 ~ ~-2 ~4 ~3 ~2 spruce_planks
+          fill ~-3 ~1 ~-2 ~3 ~1 ~2 air
+          fill ~-3 ~2 ~-2 ~3 ~2 ~2 air
+          setblock ~ ~ ~-3 air
+          setblock ~ ~1 ~-3 air
+          setblock ~-3 ~ ~-2 torch
+          setblock ~3 ~ ~-2 torch
+          setblock ~ ~ ~2 chest
+          say [PROJECT WASTELAND] Лесной лагерь построен.
+          """,
+            "loot/common.mcfunction": """give @s bread 2
+          give @s torch 8
+          give @s leather 2
+          """
           }
           for name, body in functions.items():
               p = bp / "functions" / "wasteland" / name
