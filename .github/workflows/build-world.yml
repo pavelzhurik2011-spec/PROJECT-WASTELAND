@@ -1,4 +1,4 @@
-name: Build PROJECT WASTELAND (safe recovery)
+name: Build PROJECT WASTELAND (rename metadata fix)
 on:
   workflow_dispatch:
   push:
@@ -15,14 +15,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install icon generator
-        run: pip install pillow
+      - name: Install build dependencies
+        run: pip install pillow nbtlib==1.12.1
       - name: Package world and embedded starter add-ons
         run: |
           cat > build_world.py <<'PY'
           import json, os, shutil, uuid, zipfile
           from pathlib import Path
           from PIL import Image, ImageDraw
+          import io, struct, nbtlib
 
           ROOT = Path.cwd()
           SRC = ROOT / "world2.zip"
@@ -49,7 +50,35 @@ jobs:
           if not (world / "db").is_dir():
               raise SystemExit("World database folder is missing")
 
-          (world / "levelname.txt").write_text("PROJECT WASTELAND | SURVIVAL", encoding="utf-8")
+          WORLD_NAME = "WASTELAND-01"
+
+          def rename_level_dat(path):
+              raw = path.read_bytes()
+              if len(raw) < 9:
+                  raise SystemExit(f"{path.name} is too short to be a Bedrock level.dat")
+              version = raw[:4]
+              declared_length = struct.unpack("<I", raw[4:8])[0]
+              payload = raw[8:]
+              if declared_length != len(payload):
+                  raise SystemExit(f"{path.name}: NBT header length mismatch")
+              nbt = nbtlib.File.parse(io.BytesIO(payload), byteorder="little")
+              if "LevelName" not in nbt:
+                  raise SystemExit(f"{path.name}: LevelName tag not found")
+              nbt["LevelName"] = nbtlib.String(WORLD_NAME)
+              output = io.BytesIO()
+              nbt.write(output, byteorder="little")
+              new_payload = output.getvalue()
+              path.write_bytes(version + struct.pack("<I", len(new_payload)) + new_payload)
+              check = nbtlib.File.parse(io.BytesIO(path.read_bytes()[8:]), byteorder="little")
+              if str(check["LevelName"]) != WORLD_NAME:
+                  raise SystemExit(f"{path.name}: LevelName verification failed")
+
+          rename_level_dat(world / "level.dat")
+          for backup_name in ("level.dat_old", "level.dat_new"):
+              backup = world / backup_name
+              if backup.exists():
+                  rename_level_dat(backup)
+          (world / "levelname.txt").write_text(WORLD_NAME, encoding="utf-8")
           icon = Image.new("RGB", (256, 256), (18, 30, 25))
           draw = ImageDraw.Draw(icon)
           draw.rectangle((4, 4, 252, 252), outline=(115, 150, 110), width=8)
@@ -58,8 +87,8 @@ jobs:
           draw.text((47, 220), "WASTELAND", fill=(230, 235, 220))
           icon.save(world / "world_icon.jpeg", quality=92)
 
-          # Safe recovery build: do not inject experimental packs or commands.
           # Preserve the source world's original pack configuration and gameplay settings.
+          # This build corrects world-name metadata and icon only.
           # Keep the exported world folder contents at the archive root.
           if OUT.exists():
               OUT.unlink()
